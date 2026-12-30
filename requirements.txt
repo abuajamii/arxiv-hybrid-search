@@ -1,0 +1,9 @@
+numpy==2.5.3
+pandas==3.0.5
+pyspellchecker==0.9.1
+rank-bm25==0.2.2
+RapidFuzz==4.0.1
+scikit-learn==1.9.1
+scipy==1.18.1
+sentence-transformers==6.2.0
+streamlit==1.66.1
