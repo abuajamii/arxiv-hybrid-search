@@ -131,42 +131,39 @@ for word in word_counts:
     if word_counts[word] >= 2:
         known_words.add(word)
 
-# Suggestions: we only correct to words that our papers use at least 3 times
+# Suggestions: words that our papers use at least 3 times, the most common first
 suggestions = []
-for word in word_counts:
-    if word_counts[word] >= 3 and word.isalpha() and len(word) >= 4:
+for word, count in word_counts.most_common():
+    if count >= 3 and word.isalpha() and len(word) >= 4:
         suggestions.append(word)
 
 
 def find_phrases(query):
-    """Get the text between quotes. Example: "machine translation" quality"""
+    """Separate the text between quotes from the rest of the query."""
     query = query.replace("\u201c", '"').replace("\u201d", '"')  # curly quotes
-    parts = query.split('"')
     phrases = []
-    # with quotes, the parts at positions 1, 3, 5... are inside the quotes
-    for i in range(1, len(parts) - 1, 2):
-        words = split_words(parts[i])
-        if words:
-            phrases.append(" ".join(words))
-            parts[i] = " "
-    return phrases, " ".join(parts)
+    for text in re.findall(r'"(.*?)"', query):
+        phrase = " ".join(split_words(text))
+        if phrase:
+            phrases.append(phrase)
+    rest = re.sub(r'"(.*?)"', " ", query)
+    return phrases, rest
 
 
 def correct_word(word):
-    """Return the closest known word, or the same word if it is already fine."""
+    """Return the closest word, or the same word if it is already correct."""
     if word in known_words or not word.isalpha() or len(word) < 4:
         return word
-    max_distance = 1 if len(word) < 8 else 2  # longer words may have 2 mistakes
+
+    if len(word) < 8:
+        best_distance = 2  # short word: accept only 1 mistake
+    else:
+        best_distance = 3  # long word: accept 1 or 2 mistakes
+
     best_word = word
-    best_distance = max_distance + 1
     for suggestion in suggestions:
-        distance = DamerauLevenshtein.distance(word, suggestion, score_cutoff=max_distance)
-        if distance > max_distance:
-            continue
-        closer = distance < best_distance
-        same_but_more_common = (distance == best_distance
-                                and word_counts[suggestion] > word_counts[best_word])
-        if closer or same_but_more_common:
+        distance = DamerauLevenshtein.distance(word, suggestion)
+        if distance < best_distance:
             best_word = suggestion
             best_distance = distance
     return best_word

@@ -2,7 +2,7 @@
 
 A search engine for 400 arXiv papers about language (cs.CL). It searches by the same words (BM25) and by the same meaning (Dense), then joins the two rankings with RRF.
 
-**Team:** Yousof Abu Ajami, Muhammad Farhati
+**Team:** Yousof Abu Ajami, Muhammad Farahteh
 
 ## Files
 
@@ -27,4 +27,4 @@ python -m streamlit run app.py
 
 ## Run the notebook
 
-Open `phase1_demo.ipynb` in Google Colab, upload `corpus.csv`, and run the cells from top to bottom.
+Open `phase1_demo.ipynb` in Google Colab and run the cells from top to bottom. The first cell gets the papers from this repo.
