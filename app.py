@@ -9,7 +9,18 @@ st.title("arXiv Paper Search")
 
 # The first start loads the papers and MiniLM. After that it stays in memory.
 with st.spinner("Loading the papers and the model. This can take a minute..."):
+    from learned_ranker import build_tables, learned_search, load_judgments
     from search_engine import df, search
+
+
+@st.cache_resource(show_spinner="Preparing the learned ranking...")
+def load_training_data():
+    """Make the features of the 20 marked queries once."""
+    queries, judgments = load_judgments()
+    return queries, build_tables(queries, judgments)
+
+
+RANKINGS = {"Phase 1 fusion ranking": "Hybrid (RRF)", "Learned ranking": "Learned", "BM25": "BM25", "Dense": "Dense"}
 
 SNIPPET_LENGTH = 200
 # Very common words that are not useful to highlight
@@ -59,11 +70,14 @@ def highlight(text, pattern):
 
 with st.form("search_form"):
     query = st.text_input("Search", placeholder='Example: NLP, machin tranlation, "dialogue state tracking"')
-    model = st.selectbox("Model", ["Hybrid (RRF)", "BM25", "Dense"])
+    model = RANKINGS[st.radio("Ranking", list(RANKINGS), horizontal=True)]
     clicked = st.form_submit_button("Search")
 
 if clicked:
-    processed, phrases, results = search(query, model)
+    if model == "Learned":
+        processed, phrases, results = learned_search(query, *load_training_data())
+    else:
+        processed, phrases, results = search(query, model)
     if processed == "":
         st.warning("Please write a query.")
     else:
@@ -76,7 +90,7 @@ if clicked:
 
         pattern = make_pattern(processed, phrases)
         for position in range(len(results)):
-            row, score = results[position]
+            row, score = results[position][:2]
             title = df.loc[row, "title"]
             link = df.loc[row, "arxiv_link"].replace("http://", "https://")
             snippet = make_snippet(df.loc[row, "abstract"], pattern)
@@ -86,4 +100,8 @@ if clicked:
                 f"<p>{highlight(snippet, pattern)}</p>"
                 f"<b>Score: {score:.4f}</b>"
             )
+            if model == "Learned":
+                old_place, reasons = results[position][2:]
+                with st.expander(f"Why is it here? Phase 1 place: {old_place}, learned place: {position + 1}"):
+                    st.dataframe(reasons, hide_index=True)
             st.divider()
