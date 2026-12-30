@@ -1,45 +1,57 @@
-# arXiv Hybrid Search — IR Project, Phase 1 (PSUT)
+# arXiv Paper Search - Phase 1
 
-A literature-search engine over 400 arXiv **cs.CL** papers. It combines a sparse retriever (BM25) and a dense retriever (all-MiniLM-L6-v2), fuses their rankings with Reciprocal Rank Fusion, and serves them through a separate web UI built with Streamlit.
+A small search engine for 400 arXiv papers in **cs.CL** (Computation and Language).
+It searches by the same words (BM25) and by the same meaning (Dense), then joins the two rankings with Reciprocal Rank Fusion (RRF).
 
-## Repository contents
+**Team:** Yousof Abu Ajami, Muhammad Farhati
+**Course:** Information Retrieval, Princess Sumaya University for Technology
 
-| File | What it is |
-|---|---|
-| `corpus_collection.ipynb` | Builds the corpus from the arXiv API (run in Google Colab) |
-| `corpus.csv` | The corpus: 400 papers with title, full text, arXiv ID/link, sub-topic, pages, length tier, period |
-| `collection_info.json` | Exact queries, date range, sampling rule and filters (reproducibility record) |
-| `app.py` | Search engine + GUI (BM25, dense retrieval, RRF fusion, query handling) |
-| `requirements.txt` | Python packages for `app.py` |
-| `report/phase1_report.pdf` | Corpus statistics report |
-| `ai-logs/phase1/` | AI usage disclosure and transcripts |
+## Run the search page
 
-## Run the search engine
-
-Requires Python 3.10–3.12.
+You need Python 3.12.
 
 ```bash
-python -m venv .venv
-# Windows:  .venv\Scripts\activate      macOS/Linux:  source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
-Open http://localhost:8501. The first start builds the embeddings (1–3 minutes on CPU) and caches them in `embeddings_<hash>.npy`; later starts are fast.
+The page opens at http://localhost:8501. The first start downloads the MiniLM model, so it needs internet and can take a few minutes.
 
-## Rebuild the corpus (optional)
+## Files
 
-Open `corpus_collection.ipynb` in Google Colab and run all cells. It writes `corpus.csv` and `collection_info.json`. The collection cell resumes from `corpus.csv` if it is interrupted (for example by an arXiv HTTP 429 rate limit); delete `corpus.csv` to start over.
+| File | What it does |
+|---|---|
+| `phase1_demo.ipynb` | **Start here.** Every step with its code and result (Google Colab) |
+| `app.py` | The search page (Streamlit) |
+| `search_engine.py` | The search code that the page uses: BM25, Dense, RRF and query handling |
+| `corpus.csv` | The 400 papers: ID, title, abstract, full text, link, topic, pages, length, date |
+| `collection_info.json` | The exact arXiv queries, dates and rules |
+| `step1_collect_corpus.ipynb` | Collects the corpus from arXiv |
+| `report/phase1_report.pdf` | Corpus statistics |
+| `ai-logs/phase1/` | AI usage disclosure |
 
-## How the engine works
+To use the Colab notebook, upload `corpus.csv` and run the cells from top to bottom.
 
-1. **Documents**: title + first 2,000 characters of each paper's extracted text.
-2. **BM25** (`rank_bm25.BM25Okapi`) over lowercased tokens.
-3. **Dense**: `all-MiniLM-L6-v2` embeddings, normalized, scored by cosine similarity.
-4. **Fusion**: Reciprocal Rank Fusion, `score(d) = 1/(60 + rank_BM25(d)) + 1/(60 + rank_dense(d))`.
-5. **Query handling**: lowercasing (case-insensitive), abbreviation expansion (e.g. NLP → natural language processing), spelling correction against the corpus vocabulary (rapidfuzz, similarity ≥ 85), and exact phrase matching for quoted text (phrase matches get a bonus, then results are filtered to papers containing the phrase).
-6. **GUI**: search box, model selector (Hybrid RRF / BM25 / Dense), top-10 results with title, arXiv link, ~200-character snippet, highlighted query terms and the ranking score.
+## How it works
+
+1. **Clean the query:** find quoted phrases, make the text lowercase, expand abbreviations, correct the spelling.
+2. **BM25** ranks the papers by matching words in the title and abstract (k1 = 1.5, b = 0.75).
+3. **Dense** ranks the papers by the meaning of the title and abstract.
+4. **RRF** joins the two rankings: `score = 1 / (60 + BM25 rank) + 1 / (60 + Dense rank)`.
+5. The page shows the **top 10** with the title, link, snippet, highlighted words and score.
 
 ## Example queries
 
-`NLP` · `"machine translation"` · `sumarization` · `MACHINE Translation`
+| Query | What it shows |
+|---|---|
+| `machin tranlation` | Spelling correction |
+| `NLP` | Abbreviation expansion |
+| `MACHINE Translation` | Capital letters do not matter |
+| `"dialogue state tracking"` | Exact phrase: only 2 papers |
+
+## The corpus
+
+100 papers for each topic: Machine Translation, Question Answering, Summarization and Dialogue Systems.
+There are 325 long, 60 medium and 15 short papers, submitted from 18 May to 31 December 2025.
+
+To collect it again, run `step1_collect_corpus.ipynb` in Google Colab. The project file gives no length group for a paper with exactly 6 pages, so we skipped these papers.
