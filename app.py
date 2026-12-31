@@ -68,12 +68,11 @@ def highlight(text, pattern):
     return html + escape(text[end:])
 
 
-with st.form("search_form"):
-    query = st.text_input("Search", placeholder='Example: NLP, machin tranlation, "dialogue state tracking"')
-    model = RANKINGS[st.radio("Ranking", list(RANKINGS), horizontal=True)]
-    clicked = st.form_submit_button("Search")
+query = st.text_input("Search", placeholder='Example: NLP, machin tranlation, "dialogue state tracking"')
+model = RANKINGS[st.radio("Ranking", list(RANKINGS), horizontal=True)]
+clicked = st.button("Search")
 
-if clicked:
+if clicked or query:  # changing the ranking also updates the results
     if model == "Learned":
         processed, phrases, results = learned_search(query, *load_training_data())
     else:
