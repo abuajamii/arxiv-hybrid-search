@@ -41,10 +41,13 @@ table = pd.concat([queries[["query_id", "type", "topic", "query"]], pd.DataFrame
 
 if __name__ == "__main__":
     table.round(4).to_csv("results.csv", index=False)
-    print(table.groupby("topic")[columns].mean().round(3).T, "\n")
+    topics = table.groupby("topic")[columns].mean().round(4)
+    topics.to_csv("results_by_topic.csv")
+    print(topics.T.to_string(), "\n")
     for m in METRICS:
         before, after = table["Phase 1 " + m], table["Learned " + m]
-        print(f"{m:10} Phase 1 {before.mean():.3f} | Learned {after.mean():.3f} | p = {wilcoxon(before, after).pvalue:.3f}")
+        change = (after - before).round(8)  # equal changes must stay equal in the test
+        print(f"{m:10} Phase 1 {before.mean():.3f} | Learned {after.mean():.3f} | p = {wilcoxon(change).pvalue:.3f}")
     final = train(tables)
     print("\nWeights:")
     for name, weight in zip(FEATURES, final[-1].coef_[0]):
