@@ -1,21 +1,21 @@
-query_id,type,topic,query,relevant_if
-1,Keyword,Machine Translation,translation evaluation,The paper is about measuring how good a translation is.
-2,Keyword,Question Answering,medical question answering,The paper is about answering medical or health questions.
-3,Keyword,Summarization,summary evaluation,The paper measures or compares how good summaries are.
-4,Keyword,Dialogue Systems,dialogue dataset,The paper makes or studies a dataset of dialogues.
-5,Keyword,Dialogue Systems,personalized chatbot,"The chatbot changes for each user, or has its own persona."
-6,Full question,Machine Translation,how to translate rare languages?,The paper is about translating languages that have little data.
-7,Full question,Question Answering,how to answer questions from documents?,The system finds or reads documents to answer questions.
-8,Full question,Question Answering,how to stop AI from giving wrong answers?,The paper finds or reduces wrong or invented AI answers.
-9,Full question,Summarization,how to check if a summary is correct?,The paper checks or improves how true a summary is.
-10,Full question,Dialogue Systems,how can a chatbot help users finish a task?,"The chatbot does a task for the user, such as booking or using tools."
-11,More than one meaning,Summarization,document,The paper is about summarizing documents.
-12,More than one meaning,Dialogue Systems,agent,The paper is about an AI agent that talks with people or does tasks for them.
-13,More than one meaning,Question Answering,RAG,"The paper uses retrieval: it finds text first, then uses it to answer."
-14,More than one meaning,Question Answering,reasoning,The paper is about AI thinking in steps to find an answer.
-15,More than one meaning,Question Answering,graph,The paper uses a graph of connected facts or ideas.
-16,Typing mistakes,Machine Translation,machne translaton datset,The paper makes or studies a dataset for translation.
-17,Typing mistakes,Machine Translation,multilingaul translaton,The paper is about translation with many languages.
-18,Typing mistakes,Summarization,sumarization datset,The paper makes or studies a dataset for summarization.
-19,Typing mistakes,Summarization,long docment sumarization,The paper is about summarizing long texts or many documents.
-20,Typing mistakes,Dialogue Systems,diaglogue evalution,The paper is about testing or measuring dialogue systems.
+query_id,type,topic,query,relevant_if,why_hard
+1,Keyword,Machine Translation,translation evaluation,The paper is about measuring how good a translation is.,"Short, and many papers say 'evaluation' about other things."
+2,Keyword,Question Answering,medical question answering,The paper is about answering medical or health questions.,Medical papers also exist in summarization and dialogue.
+3,Keyword,Summarization,summary evaluation,The paper measures or compares how good summaries are.,Almost every summarization paper evaluates its summaries.
+4,Keyword,Dialogue Systems,dialogue dataset,The paper makes or studies a dataset of dialogues.,"Most dialogue papers use a dataset, but few make or study one."
+5,Keyword,Dialogue Systems,personalized chatbot,"The chatbot changes for each user, or has its own persona.","Papers say 'persona' or 'agent', not 'chatbot'."
+6,Full question,Machine Translation,how to translate rare languages?,The paper is about translating languages that have little data.,"Papers say 'low-resource', not 'rare'."
+7,Full question,Question Answering,how to answer questions from documents?,The system finds or reads documents to answer questions.,"Papers say 'retrieval' or 'RAG', and the query has many common words."
+8,Full question,Question Answering,how to stop AI from giving wrong answers?,The paper finds or reduces wrong or invented AI answers.,"Papers say 'hallucination', not 'wrong answers'."
+9,Full question,Summarization,how to check if a summary is correct?,The paper checks or improves how true a summary is.,"Papers say 'factual' or 'faithful', not 'correct'."
+10,Full question,Dialogue Systems,how can a chatbot help users finish a task?,"The chatbot does a task for the user, such as booking or using tools.","Papers say 'task-oriented', and the query is long."
+11,More than one meaning,Summarization,document,The paper is about summarizing documents.,"One word: a type of text, or a level of translation."
+12,More than one meaning,Dialogue Systems,agent,The paper is about an AI agent that talks with people or does tasks for them.,"One word: a talking system, a tool-using AI, or a team of AIs."
+13,More than one meaning,Question Answering,RAG,"The paper uses retrieval: it finds text first, then uses it to answer.",A short form that our system changes to its full name.
+14,More than one meaning,Question Answering,reasoning,The paper is about AI thinking in steps to find an answer.,"One word: a skill, a method, or a type of test."
+15,More than one meaning,Question Answering,graph,The paper uses a graph of connected facts or ideas.,"One word: a knowledge graph, a text graph, or a chart."
+16,Typing mistakes,Machine Translation,machne translaton datset,The paper makes or studies a dataset for translation.,"Three wrong words, and the topic is broad."
+17,Typing mistakes,Machine Translation,multilingaul translaton,The paper is about translation with many languages.,Two wrong words. Many translation papers use many languages.
+18,Typing mistakes,Summarization,sumarization datset,The paper makes or studies a dataset for summarization.,Two wrong words. Almost every paper uses a dataset.
+19,Typing mistakes,Summarization,long docment sumarization,The paper is about summarizing long texts or many documents.,"Two wrong words, and 'long' is a common word."
+20,Typing mistakes,Dialogue Systems,diaglogue evalution,The paper is about testing or measuring dialogue systems.,"Two wrong words, and the first one is badly broken."
