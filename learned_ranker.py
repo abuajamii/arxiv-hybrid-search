@@ -10,7 +10,7 @@ from search_engine import (bm25_search, dense_search, df, has_phrases, process_q
 
 CANDIDATES = 50  # the model reorders the first 50 papers of Phase 1
 FEATURES = ["bm25_score", "dense_score", "bm25_rank", "dense_rank",
-            "title_overlap", "abstract_overlap", "all_words_in_title", "length"]
+            "title_overlap", "abstract_overlap", "all_words_in_title", "length_ratio"]
 COMMON_WORDS = {"a", "an", "and", "are", "can", "for", "from", "how", "if", "in", "is", "of", "on", "or", "the", "to", "what", "with"}
 
 
@@ -26,6 +26,7 @@ def get_signals(processed):
 def make_features(processed, signals, rows):
     """Turn every query-paper pair into 8 numbers."""
     bm25_ranking, bm25_scores, dense_ranking, dense_scores, ranking = signals
+    query_length = len(split_words(processed))
     words = set(split_words(processed)) - COMMON_WORDS
     best_bm25 = max(bm25_scores.max(), 1e-9)
     bm25_place = {row: place for place, row in enumerate(bm25_ranking, start=1)}
@@ -43,7 +44,7 @@ def make_features(processed, signals, rows):
             title_overlap,                                                 # query words in the title
             len(words & abstract) / max(len(words), 1),                    # query words in the abstract
             1 if title_overlap == 1 else 0,                                # all the words are in the title
-            len(tokenized_documents[row]),                                 # length of title + abstract
+            query_length / len(tokenized_documents[row]),                  # query length / paper length
         ])
     return np.array(features, dtype=float)
 
@@ -74,9 +75,9 @@ def train(tables):
     return model
 
 
-def rerank(model, processed, signals):
+def rerank(model, processed, signals, phrases=()):
     """Reorder the first 50 papers with the model. The rest stay in the Phase 1 order."""
-    ranking = signals[-1]
+    ranking = [row for row in signals[-1] if has_phrases(row, phrases)]
     first = ranking[:CANDIDATES]
     scores = model.predict_proba(make_features(processed, signals, first))[:, 1]
     order = np.argsort(-scores, kind="stable")
@@ -91,14 +92,12 @@ def learned_search(query, queries, tables, top=10):
     others = [table for table, known in zip(tables, queries["query"]) if known.lower() != query.strip().lower()]
     model = train(others)
     signals = get_signals(processed)
-    ranking, scores = rerank(model, processed, signals)
+    ranking, scores = rerank(model, processed, signals, phrases)
+    phase1_ranking = [row for row in signals[-1] if has_phrases(row, phrases)]
     results = []
-    for row, score in zip(ranking, scores):
-        if len(results) == top:
-            break
-        if has_phrases(row, phrases):
-            old_place = signals[-1].index(row) + 1
-            results.append((row, score, old_place, explain(model, processed, signals, row)))
+    for row, score in list(zip(ranking, scores))[:top]:
+        old_place = phase1_ranking.index(row) + 1
+        results.append((row, score, old_place, explain(model, processed, signals, row)))
     return processed, phrases, results
 
 
