@@ -2,7 +2,7 @@
 
 | Tool | Version | Transcript | What it covers |
 |---|---|---|---|
-| Claude (Anthropic) | Claude Opus 5.6 | the share link will be added here | Query ideas, suggested relevance marks, features, model, evaluation code, GUI switch, Docker files, README, report and video script |
+| Claude (Anthropic) | Claude Opus 5.6 | [Shared chat](https://claude.ai/share/1237ea59-4cb1-466a-8c84-62e2dadada3c) (the same chat as Phase 1, Phase 2 is the second part) | Query ideas, suggested relevance marks, features, model, evaluation code, GUI switch, Docker files, README, report and video script |
 
 We also used an AI audit report of commit `ba87fe8` (31 December 2026) to find problems. The name of that tool will be added here.
 
@@ -26,6 +26,7 @@ Claude wrote the code and the first version of the documents. We ran the app and
 | The learned ranking could lose papers when the query has an exact phrase in quotes (8 results, but Phase 1 gave 10) | The audit | The phrase is now checked before the first 50 papers are taken |
 | The length feature used only the paper length, but the project file asks for a length ratio | The audit | Changed to query length / paper length. We kept it although P@10 became lower |
 | Equal changes were not always equal in the Wilcoxon test, because of very small rounding errors | A p-value in the audit was different from ours | The changes are now rounded before the test |
+| Yousof asked for simpler code. In the first simpler version, 2 queries with capital letters ("AI" and "RAG") were also in their own training data (leakage) | Claude compared the old and the new code on 30 searches and the results were different | Fixed. The simple code now gives exactly the same results as before |
 | `bm25_rank` got a negative weight, so papers with no query word can move up | The "Why is it here?" table | Not changed, because tuning after the results is not fair. It is a failure case in the report |
 
 ## How we checked the result
@@ -39,10 +40,10 @@ Claude wrote the code and the first version of the documents. We ran the app and
 **Made by the team**
 
 - We chose the queries from a longer list of ideas. Some were later replaced because they had fewer than 20 relevant papers.
+- Yousof wrote the explanations of the 2 helped and 2 hurt cases from the "Why is it here?" tables. Claude asked guiding questions, added facts such as the places, and fixed the English. In the VietMix case, Claude also corrected one point: the plus from `bm25_rank` comes from a low BM25 place, not from a good match.
 - Check the project with a second audit, and fix the problems that were real.
 
 **Suggested by Claude and accepted by the team**
 
 - Logistic regression, the 8 features, and reordering the first 50 papers.
-- The explanations of the 2 helped and 2 hurt cases in the report.
 - Train on 19 queries and test on 1, and the Wilcoxon test.
