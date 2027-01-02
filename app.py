@@ -9,15 +9,14 @@ st.title("arXiv Paper Search")
 
 # The first start loads the papers and MiniLM. After that it stays in memory.
 with st.spinner("Loading the papers and the model. This can take a minute..."):
-    from learned_ranker import build_tables, learned_search, load_judgments
+    from learned_ranker import learned_search, make_training_table
     from search_engine import df, search
 
 
 @st.cache_resource(show_spinner="Preparing the learned ranking...")
-def load_training_data():
+def load_training_table():
     """Make the features of the 20 marked queries once."""
-    queries, judgments = load_judgments()
-    return queries, build_tables(queries, judgments)
+    return make_training_table()
 
 
 RANKINGS = {"Phase 1 fusion ranking": "Hybrid (RRF)", "Learned ranking": "Learned", "BM25": "BM25", "Dense": "Dense"}
@@ -74,7 +73,7 @@ clicked = st.button("Search")
 
 if clicked or query:  # changing the ranking also updates the results
     if model == "Learned":
-        processed, phrases, results = learned_search(query, *load_training_data())
+        processed, phrases, results = learned_search(query, load_training_table())
     else:
         processed, phrases, results = search(query, model)
     if processed == "":
